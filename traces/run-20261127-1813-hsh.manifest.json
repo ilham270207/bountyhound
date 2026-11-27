@@ -1,0 +1,12 @@
+{
+  "run": "run-20261127-1813-hsh",
+  "startedAt": "2026-11-27T18:13:24.364Z",
+  "endedAt": "2026-11-27T18:13:24.369Z",
+  "durationMs": 5,
+  "status": "DONE",
+  "kept": 2,
+  "rejected": 2,
+  "quarantined": 1,
+  "seen": 5,
+  "report": "/home/hatch/workspace/goals/agentware-hackathon/bountyhound/data/reports/run-20261127-1813-hsh.md"
+}

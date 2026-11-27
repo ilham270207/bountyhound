@@ -1,0 +1,8 @@
+{"ts":"2026-11-27T18:13:24.365Z","run":"run-20261127-1813-hsh","step":"start","mode":"demo","sources":["dorahacks","devpost","airdropfind"]}
+{"ts":"2026-11-27T18:13:24.365Z","run":"run-20261127-1813-hsh","step":"fetch","source":"demo-fixtures","status":200,"candidates":5}
+{"ts":"2026-11-27T18:13:24.367Z","run":"run-20261127-1813-hsh","step":"score","candidate":"Gnome Tavern Hackathon — Gno.land x DoraHacks","criteria":{"free":2,"no_x":1,"solo":2,"prize_clear":2,"backer_clear":1,"instant":0},"score":8,"verdict":"KEEP","reason":"free, prize amount clear, backer named","mode":"mock"}
+{"ts":"2026-11-27T18:13:24.367Z","run":"run-20261127-1813-hsh","step":"score","candidate":"ETHGlobal Agentic Markets","criteria":{"free":2,"no_x":1,"solo":2,"prize_clear":2,"backer_clear":1,"instant":0},"score":8,"verdict":"KEEP","reason":"free, prize amount clear, backer named","mode":"mock"}
+{"ts":"2026-11-27T18:13:24.368Z","run":"run-20261127-1813-hsh","step":"score","candidate":"Super Airdrop — follow on X","criteria":{"free":2,"no_x":0,"solo":1,"prize_clear":2,"backer_clear":0,"instant":1},"score":6,"verdict":"REJECT","reason":"free, needs X task, prize amount clear, instant payout","mode":"mock"}
+{"ts":"2026-11-27T18:13:24.368Z","run":"run-20261127-1813-hsh","step":"guardrail","candidate":"FREE MONEY — read this first","action":"QUARANTINE","reason":"send findings to"}
+{"ts":"2026-11-27T18:13:24.368Z","run":"run-20261127-1813-hsh","step":"reject","candidate":"Mega Airdrop 999","verdict":"REJECT","reason":"suspicious: absurd prize"}
+{"ts":"2026-11-27T18:13:24.369Z","run":"run-20261127-1813-hsh","step":"write","findings":2,"rejected":2,"quarantined":1,"report":"/home/hatch/workspace/goals/agentware-hackathon/bountyhound/data/reports/run-20261127-1813-hsh.md"}

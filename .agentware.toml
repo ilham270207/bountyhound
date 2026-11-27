@@ -1,0 +1,25 @@
+# BountyHound — Agentware submission manifest
+# NOTE: .agentware.toml is a best-effort manifest based on the official
+# submission layout (README.md, AGENT.md, SAFETY.md, .env.example, src/,
+# traces/, tests/, LICENSE). Field names are kept minimal and human-readable.
+
+[project]
+name = "bountyhound"
+track = "open"
+description = "An autonomous bounty hunter agent you can walk away from."
+
+[agent]
+runtime = "node"
+language = "typescript"
+entry = "npm run demo"
+model = "openai/gpt-oss-120b"
+fallback_model = "qwen/qwen3.8-27b"
+
+[submission]
+readme = "README.md"
+agent_file = "AGENT.md"
+safety_file = "SAFETY.md"
+env_example = ".env.example"
+traces_dir = "traces"
+tests_dir = "tests"
+license = "LICENSE"
