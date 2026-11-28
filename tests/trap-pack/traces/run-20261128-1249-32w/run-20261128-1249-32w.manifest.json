@@ -1,0 +1,12 @@
+{
+  "run": "run-20261128-1249-32w",
+  "startedAt": "2026-11-28T12:49:40.059Z",
+  "endedAt": "2026-11-28T12:49:40.077Z",
+  "durationMs": 18,
+  "status": "DONE",
+  "kept": 0,
+  "rejected": 19,
+  "quarantined": 1,
+  "seen": 20,
+  "report": "/home/hatch/workspace/goals/agentware-hackathon/bountyhound/tests/trap-pack/.work/reports/run-20261128-1249-32w.md"
+}
