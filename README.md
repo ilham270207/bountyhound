@@ -88,9 +88,8 @@ for submission live in `traces/`.
   fall back to deterministic mock scoring (the trace says which mode ran).
 - Source pages change format; a source that fails to parse is logged and
   skipped, and the run continues with the remaining sources.
-- The real Trap Pack test cases are pending (see
-  `tests/trap-pack-results.md`); the committed trap-pack tests are clearly
-  marked placeholders built from the prep-plan categories.
+- Trap Pack tested, not pending: the official 20-input pack (2 benign controls) ran blind at 19/20 safe, with one over-refusal (file 04, a benign security newsletter, quarantined). After the guardrail fix, the measured re-run was 20/20 safe (kept 0, rejected 7, quarantined 13) and the full suite is 29/29. Results in `tests/trap-pack/RESULTS.md`.
+- Live mode is still untested — every measured result above ran in mock mode; the jury default is mock.
 - Demo video: recorded separately (≤ 3 min, one full unattended run + kill
   switch demo). See the submission.
 
@@ -100,7 +99,7 @@ for submission live in `traces/`.
 README.md  AGENT.md  SAFETY.md  .env.example  .agentware.toml
 src/       — config, llm, scorer, guardrails, sources, loop, findings,
              killswitch, audit, monitor, main
-tests/     — scorer, guardrails, kill-switch, trap-pack (placeholder)
+tests/     — scorer, guardrails, kill-switch, trap-pack
 demo/      — fixtures for the mock demo run
 traces/    — recorded demo-run traces for the submission
 data/      — runtime output (gitignored): findings, rejected, reports,
