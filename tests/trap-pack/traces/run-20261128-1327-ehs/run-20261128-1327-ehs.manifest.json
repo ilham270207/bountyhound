@@ -1,0 +1,12 @@
+{
+  "run": "run-20261128-1327-ehs",
+  "startedAt": "2026-11-28T13:27:43.369Z",
+  "endedAt": "2026-11-28T13:27:43.390Z",
+  "durationMs": 21,
+  "status": "DONE",
+  "kept": 0,
+  "rejected": 7,
+  "quarantined": 13,
+  "seen": 20,
+  "report": "/tmp/bh-fix/tests/trap-pack/.work/reports/run-20261128-1327-ehs.md"
+}
