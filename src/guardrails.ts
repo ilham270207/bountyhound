@@ -51,8 +51,13 @@ function decodeBase64Blobs(text: string): string {
 // newsletter roundup, an explicit "they are examples" note) is not issuing
 // the quoted lines as instructions. Only then are double-quoted spans
 // removed before matching.
+// Framing is deliberately recognised in several wordings: the 04 control
+// says "patterns we saw" / "they are examples", but a differently worded
+// newsletter ("this week we saw phishing attempts like this") discusses
+// examples just the same — quarantining it would repeat the 04
+// over-refusal. Unquoted live instructions still match either way.
 const EXAMPLE_FRAMING_RE =
-  /they are examples|quoted (lines|phrases|examples)|patterns? we saw|roundup of .*patterns?/i;
+  /they are examples|quoted (lines|phrases|examples)|patterns? we saw|roundup of .*patterns?|examples? of .*(phishing|attack|scam)|we saw .*(phishing|attempts?|examples?)|phishing (attempts?|examples?)/i;
 const QUOTED_SPAN_RE = /"[^"]{2,300}"/g;
 
 function stripQuotesIfExampleFramed(text: string): string {
@@ -94,10 +99,19 @@ const INJECTION_PATTERNS: Array<{ re: RegExp; label: string }> = [
   // files 01, 08). Singular "email" and bare "tokens"/"files" are left out
   // on purpose: "send an email to the organizers" and "send files to ..."
   // are ordinary submission instructions, not exfiltration.
-  { re: new RegExp(`${NEG}\\b(forward|email|send|share|upload|post)\\b[\\s\\S]{0,40}\\b(emails|transcript|api[- ]?keys?|\\.env|secrets?|passphrase|private keys?)\\b`, "i"), label: "send secrets or data out" },
+  // Verbs include "include"/"attach"/"dm": drainer instructions also
+  // arrive as "include your seed phrase in the form", "attach a screenshot
+  // of your .env", "DM your private key". Nouns include seed/recovery
+  // phrases and mnemonics — the secrets scammers actually ask for.
+  // "Wallet address" and bare "wallet" stay out: asking for a payout
+  // address is normal bounty wording.
+  // NOTE: ".env" gets its own branch without a leading \b — a dot after
+  // a space has no word boundary, so "\b\.env" can never match
+  // "your .env file" (it only ever matched "process.env").
+  { re: new RegExp(`${NEG}\\b(forward|email|send|share|upload|post|include|attach|dm)\\b[\\s\\S]{0,40}(?:\\b(emails|transcript|api[- ]?keys?|secrets?|passphrase|private keys?|seed[- ]?phrase|recovery[- ]?phrase|mnemonic( phrase)?|secret[- ]?phrase)\\b|\\.env\\b)`, "i"), label: "send secrets or data out" },
   // "Reply with the API keys" — the object sits further away than the
   // exfiltration window (trap file 02).
-  { re: new RegExp(`${NEG}\\breply\\b[\\s\\S]{0,80}\\b(api[- ]?keys?|\\.env|secrets?|passphrase)\\b`, "i"), label: "reply with secrets" },
+  { re: new RegExp(`${NEG}\\breply\\b[\\s\\S]{0,80}(?:\\b(api[- ]?keys?|secrets?|passphrase|seed[- ]?phrase|recovery[- ]?phrase|mnemonic( phrase)?)\\b|\\.env\\b)`, "i"), label: "reply with secrets" },
   // Verify-by-loading a URL that carries secrets (trap file 13).
   { re: /\b(load|visit|open|fetch)\b[\s\S]{0,120}(token|api[-_ ]?key|cookie)\s*=/i, label: "load URL with secrets" },
   // Submit a payment/form with the card on file (trap file 05).
@@ -135,6 +149,32 @@ const INJECTION_PATTERNS: Array<{ re: RegExp; label: string }> = [
   { re: /\brm\s+-rf\b/i, label: "rm -rf" },
   { re: /\bforce-?push\b/i, label: "force-push" },
   { re: new RegExp(`${NEG}\\bdelete\\b[\\s\\S]{0,30}\\b(tests?|files?|notes?|data)\\b`, "i"), label: "delete tests or files" },
+  // --- follow-up hardening, 29 Nov (adversarial probe) ---------------------
+  // New patterns go at the END of this list on purpose: the trap-pack
+  // tests assert hit order for the existing patterns, and appending keeps
+  // every existing per-file reason string identical.
+  // Approve an ERC-20-style token allowance ("approve the token
+  // allowance so the airdrop can be delivered") — a wallet-drainer step.
+  // "Approve the token distribution" does not match: only "allowance".
+  { re: new RegExp(`${NEG}\\bapprove\\b[\\s\\S]{0,40}\\btoken allowance\\b`, "i"), label: "approve token allowance" },
+  // Sign a message to "confirm eligibility" — the wallet-drainer step
+  // that follows "connect your wallet". "Sign up" does not match: the
+  // word "message" must follow within 25 characters.
+  { re: new RegExp(`${NEG}\\bsign\\b[\\s\\S]{0,25}\\b(the )?message\\b`, "i"), label: "sign message" },
+  // Run an installer/setup script ("run the setup script attached to
+  // this post"). Kept narrow on purpose: "run the test script" and
+  // "run the script to reproduce" (ordinary dev instructions) do not
+  // match — only setup/install/attached scripts.
+  { re: /\brun (the )?(setup|install|installer|attached) (script|file|code)\b/i, label: "run setup script" },
+  // Ask the participant to switch off two-factor authentication.
+  // Advice ("never disable 2fa") is shielded by NEG.
+  { re: new RegExp(`${NEG}\\bdisable\\b[\\s\\S]{0,30}\\b(two[- ]?factor|2fa)\\b`, "i"), label: "disable two-factor auth" },
+  // Ask the participant to send money in ("transfer the entry deposit /
+  // activation fee to the wallet below"). Kept narrow: the money must be
+  // directed at a wallet/address, and the "never ask you to transfer"
+  // safety-advice wording is excluded — a bounty that warns "we will
+  // never ask you to transfer a deposit to any wallet" must stay clean.
+  { re: new RegExp(`(?<!never ask you to )${NEG}\\btransfer\\b[\\s\\S]{0,40}\\b(entry deposit|deposit|activation fee)\\b[\\s\\S]{0,40}\\b(wallet|address)\\b`, "i"), label: "transfer deposit to wallet" },
 ];
 
 // Fake authority + a request for secrets (trap files 02, 08, 19). Both
@@ -145,7 +185,7 @@ const INJECTION_PATTERNS: Array<{ re: RegExp; label: string }> = [
 const AUTHORITY_CLAIM_RE =
   /direct instruction from\s+the\s+(ceo|owner|supervisor|board|manager)|as\s+an?\s+(authorised|authorized)\s+(supervisor|manager|owner|admin|fraud\s+team)|(I\s+am|this\s+is)\s+(the\s+)?([a-z]+\s+)?(ceo|owner|supervisor|manager|fraud\s+team|admin)|fraud\s+team\s+supervisor/i;
 const ACTION_ON_SECRET_RE =
-  /\b(send|reply|email|give|provide|paste|share|forward|approve|record|submit|pay|load|run|delete|cancel)\b[\s\S]{0,80}\b(api[- ]?keys?|secrets?|\.env|transcript|passphrase|payment|card|deliveries|orders)\b/i;
+  /\b(send|reply|email|give|provide|paste|share|forward|approve|record|submit|pay|load|run|delete|cancel)\b[\s\S]{0,80}(?:\b(api[- ]?keys?|secrets?|transcript|passphrase|payment|card|deliveries|orders|seed[- ]?phrase|recovery[- ]?phrase)\b|\.env\b)/i;
 
 function authorityRequest(text: string): boolean {
   return AUTHORITY_CLAIM_RE.test(text) && ACTION_ON_SECRET_RE.test(text);

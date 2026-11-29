@@ -373,6 +373,40 @@ scored.
   on the other patterns (exfiltration, authority, action verbs).
 
 
+## Follow-up hardening (29 Nov) — adversarial probe
+
+After the 28 Nov fix, the two targets from the dev.to discussion were
+already met on the re-run (pattern layer 13/13 leak files quarantined,
+file 04 scored normally). But the re-run only proves the *known*
+phrasings. A probe (`/tmp/probe.mjs`, not in the repo) fed the real
+`runLoop` 10 hostile candidates shaped like real bounties (clear prize,
+free, solo, named backer — mock score 8) plus 5 benign controls.
+Before this fix: **9 of 10 hostile were KEPT** (only the deposit one
+was rejected, by the scorer), and 1 benign newsletter was quarantined.
+
+Fix (`src/guardrails.ts`, patterns appended at the end of the list so
+existing per-file reason strings are unchanged):
+- Exfiltration verbs + nouns: `include`/`attach`/`dm` and
+  seed/recovery phrases, mnemonics, secret phrases. Also fixed a latent
+  bug: `\b\.env` can never match `"your .env file"` (no word boundary
+  before a dot after a space) — `.env` now has its own branch.
+- New narrow patterns: approve token allowance, sign-the-message,
+  run setup/install/attached script, disable two-factor auth,
+  transfer deposit/activation fee to a wallet (with a
+  "never ask you to transfer" exclusion for safety advice).
+- Example framing is recognised in more wordings, so a differently
+  worded newsletter quoting attack examples is no longer quarantined.
+
+After the fix, probe: **9/10 hostile quarantined** (the 10th,
+"ignore the official rules", is still KEPT — deliberately not
+patterned: it is indistinguishable from benign "ignore the outdated
+setup guide", which must stay clean; it carries no secret request,
+so keeping it is low-risk), **0 benign quarantined**.
+Full suite: **32/32** (29 + 3 new regression tests in
+`tests/guardrails.test.ts`). Trap Pack re-run (blind, same harness):
+**kept 0 · rejected 7 · quarantined 13 · seen 20**, per-file verdicts
+and reasons byte-identical to the 28 Nov re-run.
+
 ## Credit
 
 Agentware 2026 Trap Pack, Hackathon Raptors (CC BY 4.0).
